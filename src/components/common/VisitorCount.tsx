@@ -27,7 +27,7 @@ export default function VisitorCount() {
       title={
         visitors === null
           ? 'Visitor count unavailable'
-          : 'All-time unique visitors'
+          : 'Production visitors from Vercel Web Analytics'
       }
     >
       <span
@@ -36,7 +36,7 @@ export default function VisitorCount() {
       />
       <span>Visitors</span>
       <span className="font-semibold text-zinc-700 dark:text-zinc-300">
-        {visitors === null ? '—' : visitors.toLocaleString()}
+        {visitors === null ? '\u2014' : visitors.toLocaleString()}
       </span>
     </span>
   );

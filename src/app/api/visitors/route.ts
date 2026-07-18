@@ -4,27 +4,26 @@ import { NextResponse } from 'next/server';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const token = process.env.UMAMI_API_TOKEN;
-  const websiteId =
-    process.env.NEXT_PUBLIC_UMAMI_ID || '50114b90-1237-4566-b3e2-39cd5760b35f';
+  const token = process.env.VERCEL_ANALYTICS_TOKEN;
+  const projectId = process.env.VERCEL_PROJECT_ID;
+  const teamId = process.env.VERCEL_TEAM_ID;
 
-  if (!token) {
+  if (!token || !projectId) {
     return NextResponse.json(
-      { error: 'Umami API Token not configured' },
+      { error: 'Vercel Web Analytics API is not configured' },
       { status: 400 },
     );
   }
 
   try {
-    const startAt = 0; // all time
-    const endAt = Date.now();
+    const params = new URLSearchParams({ projectId });
+    if (teamId) params.set('teamId', teamId);
 
-    // Fetch stats using Umami Cloud API
     const response = await fetch(
-      `https://api.umami.is/v1/websites/${websiteId}/stats?startAt=${startAt}&endAt=${endAt}`,
+      `https://api.vercel.com/v1/query/web-analytics/visits/count?${params}`,
       {
         headers: {
-          'x-umami-api-key': token,
+          Authorization: `Bearer ${token}`,
           Accept: 'application/json',
         },
         cache: 'no-store',
@@ -33,21 +32,26 @@ export async function GET() {
 
     if (!response.ok) {
       return NextResponse.json(
-        { error: 'Failed to fetch stats from Umami' },
+        { error: 'Failed to fetch stats from Vercel Web Analytics' },
         { status: response.status },
       );
     }
 
-    const data = await response.json();
-    // Show all-time unique visitors rather than total sessions.
-    const visitors =
-      typeof data.visitors === 'number'
-        ? data.visitors
-        : data.visitors?.value || 0;
+    const data = (await response.json()) as {
+      data?: { visitors?: number };
+    };
+    const visitors = data.data?.visitors;
+
+    if (typeof visitors !== 'number') {
+      return NextResponse.json(
+        { error: 'Vercel Web Analytics returned an invalid response' },
+        { status: 502 },
+      );
+    }
 
     return NextResponse.json({ visitors });
   } catch (error) {
-    console.error('Error fetching Umami stats:', error);
+    console.error('Error fetching Vercel Web Analytics stats:', error);
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 },

@@ -1,5 +1,4 @@
 import { TopNavbar } from '@/components/TopNavbar';
-import UmamiAnalytics from '@/components/analytics/UmamiAnalytics';
 import Footer from '@/components/common/Footer';
 import GlobalGuidelines from '@/components/common/GlobalGuidelines';
 import { ThemeProvider } from '@/components/common/ThemeProviders';
@@ -40,7 +39,6 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <ReactLenis root>
-              <UmamiAnalytics />
               <TopNavbar />
 
               {/* Outer content container with horizontal scroll protection and vertical lines */}
