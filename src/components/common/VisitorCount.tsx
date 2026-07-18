@@ -1,5 +1,6 @@
 'use client';
 
+import { Eye } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
 export default function VisitorCount() {
@@ -23,19 +24,16 @@ export default function VisitorCount() {
 
   return (
     <span
-      className="inline-flex items-center gap-1.5"
+      className="inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-600 tabular-nums dark:text-zinc-400"
       title={
         visitors === null
           ? 'Visitor count unavailable'
           : 'Production visitors from Vercel Web Analytics'
       }
     >
-      <span
-        className="size-1.5 rounded-full bg-emerald-500"
-        aria-hidden="true"
-      />
-      <span>Visitors</span>
-      <span className="font-semibold text-zinc-700 dark:text-zinc-300">
+      <Eye className="size-3.5 stroke-[1.5]" aria-hidden="true" />
+      <span className="sr-only">Visitors:</span>
+      <span className="font-medium tracking-[-0.02em] text-zinc-800 dark:text-zinc-200">
         {visitors === null ? '\u2014' : visitors.toLocaleString()}
       </span>
     </span>
