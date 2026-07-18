@@ -9,12 +9,21 @@ export interface PageMeta {
   twitterCard?: 'summary' | 'summary_large_image';
 }
 
+const vercelHost =
+  process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_URL ||
+  (vercelHost
+    ? `https://${vercelHost.replace(/^https?:\/\//, '')}`
+    : 'http://localhost:3000');
+
 // Base site configuration
 export const siteConfig = {
   name: heroConfig.name,
   title: 'Harshit Yadav - Portfolio',
   description: 'Software Developer • Content Creator • Entrepreneur',
-  url: process.env.NEXT_PUBLIC_URL || 'http://localhost:3000',
+  url: siteUrl,
   ogImage: '/meta/opengraph-image.png',
   author: {
     name: about.name,
