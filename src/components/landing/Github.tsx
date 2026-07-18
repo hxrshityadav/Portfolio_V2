@@ -1,45 +1,93 @@
 'use client';
 
 import { githubConfig } from '@/config/Github';
-import { useTheme } from 'next-themes';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
-import Container from '../common/Container';
 import GithubIcon from '../svgs/Github';
 import { Button } from '../ui/button';
 
-type ContributionDay = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
-type APIItem = { date: string; contributionCount: number; contributionLevel: string };
+type ContributionDay = {
+  date: string;
+  count: number;
+  level: 0 | 1 | 2 | 3 | 4;
+};
 
-const LEVEL_MAP = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4 } as const;
-const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const DAY_LABELS: Record<number, string> = { 1: 'Mon', 3: 'Wed', 5: 'Fri' };
+type APIItem = {
+  date: string;
+  contributionCount: number;
+  contributionLevel: string;
+};
 
-const DARK  = ['#161b22','#0e4429','#006d32','#26a641','#39d353'];
-const LIGHT = ['#ebedf0','#9be9a8','#40c463','#30a14e','#216e39'];
+type TooltipState = {
+  count: number;
+  date: string;
+  x: number;
+  y: number;
+};
 
-/** Group a flat sorted array of days into week columns (Sun=0) */
-function buildGrid(days: ContributionDay[]): (ContributionDay | null)[][] {
+const LEVEL_MAP = {
+  NONE: 0,
+  FIRST_QUARTILE: 1,
+  SECOND_QUARTILE: 2,
+  THIRD_QUARTILE: 3,
+  FOURTH_QUARTILE: 4,
+} as const;
+
+const MONTH_NAMES = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+function buildWeeklyGrid(
+  days: ContributionDay[],
+): { contributionDays: ContributionDay[] }[] {
   if (!days.length) return [];
-  const map = new Map(days.map(d => [d.date, d]));
+  const map = new Map(days.map((d) => [d.date, d]));
 
-  // Align to previous Sunday
-  const start = new Date(days[0].date + 'T00:00:00');
-  start.setDate(start.getDate() - start.getDay());
+  // Find Sunday of the first week (Sun = 0)
+  const firstDate = new Date(days[0].date + 'T00:00:00');
+  const start = new Date(firstDate);
+  start.setDate(firstDate.getDate() - firstDate.getDay());
 
-  const end = new Date(days[days.length - 1].date + 'T00:00:00');
-  end.setDate(end.getDate() + (6 - end.getDay())); // align to Saturday
+  // Find Saturday of the last week (Sat = 6)
+  const lastDate = new Date(days[days.length - 1].date + 'T00:00:00');
+  const end = new Date(lastDate);
+  end.setDate(lastDate.getDate() + (6 - lastDate.getDay()));
 
-  const weeks: (ContributionDay | null)[][] = [];
-  let week: (ContributionDay | null)[] = [];
+  const weeks: { contributionDays: ContributionDay[] }[] = [];
+  let currentWeekDays: ContributionDay[] = [];
+
   const cur = new Date(start);
-
   while (cur <= end) {
     const iso = cur.toISOString().split('T')[0];
-    week.push(map.get(iso) ?? null);
-    if (cur.getDay() === 6) { weeks.push(week); week = []; }
+    const existing = map.get(iso);
+    currentWeekDays.push({
+      date: iso,
+      count: existing ? existing.count : 0,
+      level: existing ? existing.level : 0,
+    });
+
+    if (cur.getDay() === 6) {
+      weeks.push({ contributionDays: currentWeekDays });
+      currentWeekDays = [];
+    }
     cur.setDate(cur.getDate() + 1);
+  }
+
+  // Ensure we display exactly the last 53 weeks (columns)
+  if (weeks.length > 53) {
+    return weeks.slice(weeks.length - 53);
   }
   return weeks;
 }
@@ -47,177 +95,252 @@ function buildGrid(days: ContributionDay[]): (ContributionDay | null)[][] {
 function filterLastYear(days: ContributionDay[]) {
   const cutoff = new Date();
   cutoff.setFullYear(cutoff.getFullYear() - 1);
-  return days.filter(d => new Date(d.date + 'T00:00:00') >= cutoff);
+  return days.filter((d) => new Date(d.date + 'T00:00:00') >= cutoff);
 }
 
 export default function Github() {
-  const [days, setDays]   = useState<ContributionDay[]>([]);
+  const [days, setDays] = useState<ContributionDay[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [error, setError]     = useState(false);
-  const { resolvedTheme } = useTheme();
+  const [error, setError] = useState(false);
+  const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
-  const [tip, setTip] = useState({ show: false, text: '', x: 0, y: 0 });
-  const svgRef = useRef<SVGSVGElement>(null);
-  const wrapRef = useRef<HTMLDivElement>(null);
-
-  // Fetch
+  // Fetch contributions
   useEffect(() => {
-    (async () => {
+    const fetchContributions = async () => {
       try {
-        const res  = await fetch(`${githubConfig.apiUrl}/${githubConfig.username}.json`);
-        const data = await res.json() as { contributions?: unknown[] };
+        const res = await fetch(
+          `${githubConfig.apiUrl}/${githubConfig.username}.json`,
+        );
+        const data = (await res.json()) as { contributions?: unknown[] };
         const flat = (data.contributions ?? []).flat() as APIItem[];
-        const valid = flat.filter(i => i?.date && i?.contributionLevel).map(i => ({
-          date:  i.date,
-          count: i.contributionCount ?? 0,
-          level: (LEVEL_MAP[i.contributionLevel as keyof typeof LEVEL_MAP] ?? 0) as ContributionDay['level'],
-        }));
-        if (!valid.length) { setError(true); return; }
+        const valid = flat
+          .filter((i) => i?.date && i?.contributionLevel)
+          .map((i) => ({
+            date: i.date,
+            count: i.contributionCount ?? 0,
+            level: (LEVEL_MAP[i.contributionLevel as keyof typeof LEVEL_MAP] ??
+              0) as ContributionDay['level'],
+          }));
+
+        if (!valid.length) {
+          setError(true);
+          return;
+        }
+
         setTotal(valid.reduce((s, d) => s + d.count, 0));
         setDays(filterLastYear(valid));
-      } catch { setError(true); }
-      finally  { setLoading(false); }
-    })();
+      } catch {
+        setError(true);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchContributions();
   }, []);
 
-  const grid   = buildGrid(days);
-  const colors = resolvedTheme === 'dark' ? DARK : LIGHT;
-  const label  = resolvedTheme === 'dark' ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.45)';
+  const graphWeeks = useMemo(() => buildWeeklyGrid(days), [days]);
 
-  // SVG coordinate constants
-  const GAP = 3;
-  const CELL = 13;
-  const DAY_W = 28;       // width reserved for Mon/Wed/Fri labels
-  const MONTH_H = 18;     // height reserved for month labels
-  const COLS = grid.length;
-  const SVG_W = DAY_W + COLS * (CELL + GAP) - GAP;
-  const SVG_H = MONTH_H + 7 * (CELL + GAP) - GAP;
-
-  // Month label positions
-  const monthLabels: { text: string; x: number }[] = [];
-  let lastMonth = -1;
-  grid.forEach((week, wi) => {
-    const first = week.find(Boolean);
-    if (!first) return;
-    const m = new Date(first.date + 'T00:00:00').getMonth();
-    if (m !== lastMonth) {
-      monthLabels.push({ text: MONTHS[m], x: DAY_W + wi * (CELL + GAP) });
-      lastMonth = m;
-    }
-  });
-
-  function onEnter(e: React.MouseEvent<SVGRectElement>, day: ContributionDay) {
-    const rect = (e.target as SVGRectElement).getBoundingClientRect();
-    const wrap = wrapRef.current!.getBoundingClientRect();
-    const d    = new Date(day.date + 'T00:00:00');
-    const fmt  = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    setTip({
-      show: true,
-      text: `${day.count} contribution${day.count !== 1 ? 's' : ''} on ${fmt}`,
-      x: rect.left - wrap.left + rect.width / 2,
-      y: rect.top  - wrap.top,
+  const displayMonths = useMemo(() => {
+    if (!graphWeeks.length) return MONTH_NAMES;
+    const temp: string[] = [];
+    let prevMonth = '';
+    graphWeeks.forEach((week) => {
+      if (week.contributionDays.length > 0) {
+        const m =
+          MONTH_NAMES[
+            new Date(week.contributionDays[0].date + 'T00:00:00').getMonth()
+          ];
+        if (m !== prevMonth) {
+          temp.push(m);
+          prevMonth = m;
+        }
+      }
     });
-  }
+    return temp;
+  }, [graphWeeks]);
+
+  const contributionLevels = useMemo(
+    () => [
+      { cell: 'bg-zinc-100 dark:bg-zinc-800' },
+      { cell: 'bg-zinc-300 dark:bg-zinc-600' },
+      { cell: 'bg-zinc-500 dark:bg-zinc-500' },
+      { cell: 'bg-zinc-700 dark:bg-zinc-300' },
+      { cell: 'bg-zinc-950 dark:bg-zinc-100' },
+    ],
+    [],
+  );
+
+  const formatDate = (date: string) => {
+    return new Intl.DateTimeFormat('en', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(new Date(`${date}T00:00:00`));
+  };
+
+  const showTooltip = (
+    day: ContributionDay,
+    event: React.MouseEvent<HTMLDivElement>,
+  ) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    setTooltip({
+      count: day.count,
+      date: formatDate(day.date),
+      x: rect.left + rect.width / 2,
+      y: rect.top,
+    });
+  };
+
+  const dashedLineMask = {
+    maskImage:
+      'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
+    WebkitMaskImage:
+      'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
+  };
+
+  const graphStatus = loading
+    ? 'Loading GitHub contribution activity'
+    : `${total.toLocaleString()} GitHub activities in the last year`;
 
   return (
-    <Container className="mt-16">
-      {loading ? (
-        <div className="flex justify-center py-10">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground" />
-        </div>
-      ) : error || !days.length ? (
-        <div className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-muted">
-            <GithubIcon className="h-7 w-7" />
-          </div>
-          <p className="mb-1 text-sm font-medium">{githubConfig.errorState.title}</p>
-          <p className="mb-4 text-xs">{githubConfig.errorState.description}</p>
-          <Button variant="outline" size="sm" asChild>
-            <Link href={`https://github.com/${githubConfig.username}`} className="inline-flex items-center gap-2">
-              <GithubIcon className="h-4 w-4" /> {githubConfig.errorState.buttonText}
-            </Link>
-          </Button>
-        </div>
-      ) : (
-        /* Bordered card — matches Nikhil Bhima's layout */
-        <div className="rounded-xl border border-border p-5">
-          {/* Card header: label + count */}
-          <div className="mb-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-              GitHub Activity
-            </span>
-            <span className="text-muted-foreground/40">·</span>
-            <span className="text-sm">
-              <span className="font-bold text-foreground">{total.toLocaleString()}</span>{' '}
-              <span className="text-muted-foreground">contributions in the last year</span>
-            </span>
-          </div>
+    <section
+      className="relative z-10 flex w-full scroll-mt-24 flex-col"
+      aria-labelledby="github-activity-title"
+      aria-describedby="github-activity-summary"
+    >
+      {/* Top horizontal line */}
+      <div
+        className="pointer-events-none absolute top-0 right-[-100vw] left-[-100vw] h-0 border-t border-black/30 dark:border-white/[0.15]"
+        style={dashedLineMask}
+      />
+      {/* Intersections */}
+      <div className="corner-dot top-0 -left-4 -translate-x-1/2 -translate-y-1/2" />
+      <div className="corner-dot top-0 -right-4 translate-x-1/2 -translate-y-1/2" />
 
-          {/* Responsive SVG calendar */}
-          <div ref={wrapRef} className="relative w-full">
-            {tip.show && (
-              <div
-                className="pointer-events-none absolute z-50 whitespace-nowrap -translate-x-1/2 -translate-y-full rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs font-medium text-popover-foreground shadow-md"
-                style={{ left: tip.x, top: tip.y - 8 }}
+      {/* Heading */}
+      <div className="relative mt-1 w-full py-2">
+        <div className="flex items-center justify-between gap-3">
+          <h2
+            id="github-activity-title"
+            className="text-[18px] font-bold tracking-tight text-zinc-900 dark:text-zinc-100"
+          >
+            GitHub Activity
+          </h2>
+          <p
+            className="text-right text-[11px] text-zinc-500 dark:text-zinc-400"
+            aria-live="polite"
+          >
+            {graphStatus}
+          </p>
+        </div>
+
+        {/* Bottom full-width dashed line under heading */}
+        <div
+          className="pointer-events-none absolute right-[-100vw] bottom-0 left-[-100vw] h-0 border-b border-black/30 dark:border-white/[0.15]"
+          style={dashedLineMask}
+        />
+        <div className="corner-dot bottom-0 -left-4 -translate-x-1/2 translate-y-1/2" />
+        <div className="corner-dot -right-4 bottom-0 translate-x-1/2 translate-y-1/2" />
+      </div>
+
+      <p id="github-activity-summary" className="sr-only">
+        Calendar heatmap showing daily GitHub contribution counts for{' '}
+        {githubConfig.username} over the last year.
+      </p>
+
+      {/* Graph Content */}
+      <div className="relative flex w-full items-center justify-center py-2.5">
+        {loading ? (
+          <div className="flex justify-center py-10">
+            <div className="border-foreground/20 border-t-foreground h-5 w-5 animate-spin rounded-full border-2" />
+          </div>
+        ) : error || !days.length ? (
+          <div className="border-border text-muted-foreground rounded-lg border border-dashed bg-zinc-50/50 p-8 text-center dark:bg-zinc-900/10">
+            <div className="bg-muted mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full">
+              <GithubIcon className="h-7 w-7" />
+            </div>
+            <p className="mb-1 text-sm font-medium">
+              {githubConfig.errorState.title}
+            </p>
+            <p className="mb-4 text-xs">
+              {githubConfig.errorState.description}
+            </p>
+            <Button variant="outline" size="sm" asChild>
+              <Link
+                href={`https://github.com/${githubConfig.username}`}
+                className="inline-flex items-center gap-2"
               >
-                {tip.text}
-              </div>
-            )}
-
-            <svg
-              ref={svgRef}
-              width="100%"
-              viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-              preserveAspectRatio="xMinYMid meet"
-            >
-              {/* Month labels */}
-              {monthLabels.map(({ text, x }) => (
-                <text key={`${text}-${x}`} x={x} y={12} fontSize={10} fill={label} fontFamily="inherit">
-                  {text}
-                </text>
-              ))}
-
-              {/* Day label column + cells */}
-              {[0,1,2,3,4,5,6].map(dow => {
-                const cy = MONTH_H + dow * (CELL + GAP);
-                return (
-                  <g key={dow}>
-                    {DAY_LABELS[dow] && (
-                      <text
-                        x={DAY_W - 4}
-                        y={cy + CELL / 2 + 3.5}
-                        fontSize={10}
-                        fill={label}
-                        textAnchor="end"
-                        fontFamily="inherit"
-                      >
-                        {DAY_LABELS[dow]}
-                      </text>
-                    )}
-                    {grid.map((week, wi) => {
-                      const day = week[dow];
-                      const cx  = DAY_W + wi * (CELL + GAP);
-                      return (
-                        <rect
-                          key={wi}
-                          x={cx} y={cy}
-                          width={CELL} height={CELL}
-                          rx={2} ry={2}
-                          fill={day ? colors[day.level] : colors[0]}
-                          onMouseEnter={day ? e => onEnter(e, day) : undefined}
-                          onMouseLeave={() => setTip(t => ({ ...t, show: false }))}
-                          style={{ cursor: day?.count ? 'pointer' : 'default' }}
-                        />
-                      );
-                    })}
-                  </g>
-                );
-              })}
-            </svg>
+                <GithubIcon className="h-4 w-4" />{' '}
+                {githubConfig.errorState.buttonText}
+              </Link>
+            </Button>
           </div>
-        </div>
-      )}
-    </Container>
+        ) : (
+          <div className="w-full max-w-[720px]">
+            {/* Months labels row */}
+            <div className="mb-2 flex w-full justify-between px-0.5 font-mono text-[10px] text-zinc-400 select-none dark:text-zinc-500">
+              {displayMonths.map((month, index) => (
+                <span key={`${month}-${index}`}>{month}</span>
+              ))}
+            </div>
+
+            {/* Contribution cells grid */}
+            <div
+              className="grid grid-cols-[repeat(53,minmax(0,1fr))] gap-x-[2px]"
+              role="img"
+              aria-label={graphStatus}
+            >
+              {graphWeeks.map((week, colIndex) => (
+                <div key={colIndex} className="flex flex-col gap-[2px]">
+                  {week.contributionDays.map((day) => {
+                    const color = contributionLevels[day.level];
+                    return (
+                      <div
+                        key={day.date}
+                        aria-hidden="true"
+                        className={`aspect-square w-full cursor-pointer rounded-[2px] opacity-80 transition-[opacity,transform] outline-none hover:scale-125 hover:opacity-100 dark:opacity-70 dark:hover:opacity-100 ${color.cell}`}
+                        onMouseEnter={(event) => showTooltip(day, event)}
+                        onMouseLeave={() => setTooltip(null)}
+                      />
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+
+            {/* Legend row */}
+            <div className="mt-3 flex items-center justify-between gap-3 font-mono select-none">
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                Less active
+              </span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {contributionLevels.map((level, index) => (
+                  <div
+                    key={index}
+                    aria-hidden="true"
+                    className={`size-2 rounded-[2px] opacity-80 dark:opacity-70 ${level.cell}`}
+                  />
+                ))}
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                  More active
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tooltip */}
+        {tooltip && (
+          <div
+            className="pointer-events-none fixed z-[100] -translate-x-1/2 -translate-y-[calc(100%+8px)] rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-[11px] font-medium text-zinc-700 shadow-lg shadow-zinc-950/10 dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-200 dark:shadow-black/40"
+            style={{ left: tooltip.x, top: tooltip.y }}
+          >
+            {tooltip.count} contributions on {tooltip.date}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

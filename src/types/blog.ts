@@ -5,6 +5,8 @@ export interface BlogFrontmatter {
   tags: string[];
   date: string;
   isPublished: boolean;
+  views?: number;
+  externalLink?: string;
 }
 
 export interface BlogPost {

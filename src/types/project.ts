@@ -2,6 +2,8 @@ export interface Project {
   title: string;
   description: string;
   image: string;
+  imageLight?: string;
+  imageDark?: string;
   video?: string;
   link?: string;
   technologies: { name: string; icon: React.ReactNode }[];
@@ -10,6 +12,8 @@ export interface Project {
   details: boolean;
   projectDetailsPageSlug: string;
   isWorking: boolean;
+  hoverBgType?: 'retro-sunburst' | 'ambient-blur' | 'gradient';
+  hoverBgImage?: string;
 }
 
 export interface ProjectCaseStudyFrontmatter {

@@ -1,5 +1,9 @@
 'use client';
 
+import { click003Sound } from '@/lib/click-003';
+// ///////////////////////////////////////////////////////////////////////////
+
+import { playSound } from '@/lib/sound-engine';
 import { cn } from '@/lib/utils';
 import { useTheme } from 'next-themes';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -130,8 +134,6 @@ export const useThemeToggle = ({
   };
 };
 
-// ///////////////////////////////////////////////////////////////////////////
-
 export const ThemeToggleButton = ({
   className = '',
   variant = 'circle',
@@ -158,10 +160,13 @@ export const ThemeToggleButton = ({
       variant="ghost"
       size="icon"
       className={cn(
-        'size-10 rounded-full border border-border/50 bg-background/80 backdrop-blur-md text-muted-foreground cursor-pointer p-0 transition-all duration-300 hover:bg-accent/50 hover:text-accent-foreground active:scale-95',
+        'border-border/50 bg-background/80 text-muted-foreground hover:bg-accent/50 hover:text-accent-foreground size-10 cursor-pointer rounded-full border p-0 backdrop-blur-md transition-all duration-300 active:scale-95',
         className,
       )}
-      onClick={toggleTheme}
+      onClick={() => {
+        void playSound(click003Sound.dataUri, { volume: 0.5 });
+        toggleTheme();
+      }}
       aria-label="Toggle theme"
     >
       <span className="sr-only">Toggle theme</span>
@@ -342,7 +347,7 @@ export const createAnimation = (
         animation-duration: 0.7s;
         animation-timing-function: var(--expo-out);
       }
-            
+
       ::view-transition-new(root) {
         animation-name: reveal-light-${start}${blur ? '-blur' : ''};
         ${blur ? 'filter: blur(2px);' : ''}
@@ -392,7 +397,7 @@ export const createAnimation = (
         animation-duration: 0.7s;
         animation-timing-function: var(--expo-out);
       }
-            
+
       ::view-transition-new(root) {
         animation-name: reveal-light${blur ? '-blur' : ''};
         ${blur ? 'filter: blur(2px);' : ''}
@@ -568,7 +573,7 @@ export const createAnimation = (
         animation-duration: 0.7s;
         animation-timing-function: var(--expo-out);
       }
-            
+
       ::view-transition-new(root) {
         animation-name: reveal-light-${start}${blur ? '-blur' : ''};
         ${blur ? 'filter: blur(2px);' : ''}
@@ -641,7 +646,7 @@ export const createAnimation = (
         animation-duration: 1s;
         animation-timing-function: var(--expo-out);
       }
-            
+
       ::view-transition-new(root) {
         animation-name: reveal-light-${start}${blur ? '-blur' : ''};
         ${blur ? 'filter: blur(2px);' : ''}

@@ -12,6 +12,7 @@ const contactSchema = z.object({
   phone: z.string().max(20).optional().or(z.literal('')),
   subject: z.string().max(100).optional().or(z.literal('')),
   message: z.string().min(10).max(1000),
+  website: z.string().max(0).optional(),
 });
 
 function getClientIP(request: NextRequest): string {
@@ -88,13 +89,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const validatedData = contactSchema.parse(body);
 
-    console.log('New Contact Submission:', {
-      ...validatedData,
-      clientIP,
-      submittedAt: new Date().toISOString(),
-    });
-
-    const web3formsAccessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY || process.env.WEB3FORMS_ACCESS_KEY;
+    const web3formsAccessKey = process.env.WEB3FORMS_ACCESS_KEY;
     const telegramBotToken = process.env.TELEGRAM_BOT_TOKEN;
     const telegramChatId = process.env.TELEGRAM_CHAT_ID;
 
@@ -107,8 +102,9 @@ export async function POST(request: NextRequest) {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            Accept: 'application/json',
+            'User-Agent':
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
           },
           body: JSON.stringify({
             access_key: web3formsAccessKey,

@@ -113,7 +113,7 @@ export const heroConfig = {
 export const socialLinks = [
   {
     name: 'X',
-    href: 'https://x.com/HxshitYadav',
+    href: 'https://x.com/HxrshitYadav',
     icon: <X />,
   },
   {
@@ -123,12 +123,12 @@ export const socialLinks = [
   },
   {
     name: 'Github',
-    href: 'https://github.com/HxshitYadav',
+    href: 'https://github.com/HxrshitYadav',
     icon: <Github />,
   },
   {
     name: 'Instagram',
-    href: 'https://instagram.com/hxshityadav',
+    href: 'https://instagram.com/HxrshitYadav',
     icon: <Instagram />,
   },
   {

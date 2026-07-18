@@ -5,10 +5,14 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const token = process.env.UMAMI_API_TOKEN;
-  const websiteId = process.env.NEXT_PUBLIC_UMAMI_ID || '50114b90-1237-4566-b3e2-39cd5760b35f';
+  const websiteId =
+    process.env.NEXT_PUBLIC_UMAMI_ID || '50114b90-1237-4566-b3e2-39cd5760b35f';
 
   if (!token) {
-    return NextResponse.json({ error: 'Umami API Token not configured' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Umami API Token not configured' },
+      { status: 400 },
+    );
   }
 
   try {
@@ -21,26 +25,32 @@ export async function GET() {
       {
         headers: {
           'x-umami-api-key': token,
-          'Accept': 'application/json',
+          Accept: 'application/json',
         },
         cache: 'no-store',
-      }
+      },
     );
 
     if (!response.ok) {
-      return NextResponse.json({ error: 'Failed to fetch stats from Umami' }, { status: response.status });
+      return NextResponse.json(
+        { error: 'Failed to fetch stats from Umami' },
+        { status: response.status },
+      );
     }
 
     const data = await response.json();
-    console.log('Umami API response data:', data);
-    // Use visits (total sessions) for the visitor counter
-    const visitors = typeof data.visits === 'number' 
-      ? data.visits 
-      : (data.visits?.value || 0);
+    // Show all-time unique visitors rather than total sessions.
+    const visitors =
+      typeof data.visitors === 'number'
+        ? data.visitors
+        : data.visitors?.value || 0;
 
     return NextResponse.json({ visitors });
   } catch (error) {
     console.error('Error fetching Umami stats:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 },
+    );
   }
 }

@@ -1,149 +1,149 @@
 'use client';
 
-import { footerConfig } from '@/config/Footer';
-import { Link } from 'next-view-transitions';
-import { usePathname } from 'next/navigation';
-import React, { useState, useEffect } from 'react';
-import Container from './Container';
-
+import { CurrentTime } from '@/components/CurrentTime';
+import VisitorCount from '@/components/common/VisitorCount';
+import SoftPillButton from '@/components/pixel-perfect/soft-pill-button';
 import Github from '@/components/svgs/Github';
 import Instagram from '@/components/svgs/Instagram';
 import LinkedIn from '@/components/svgs/LinkedIn';
 import Mail from '@/components/svgs/Mail';
 import Medium from '@/components/svgs/Medium';
+import Substack from '@/components/svgs/Substack';
 import X from '@/components/svgs/X';
 import Youtube from '@/components/svgs/Youtube';
-import Substack from '@/components/svgs/Substack';
+import { footerConfig } from '@/config/Footer';
+import { Link } from 'next-view-transitions';
+import React from 'react';
 
 const navigateLinks = [
   { name: 'Home', href: '/' },
-  { name: 'Work', href: '/work-experience' },
   { name: 'Blog', href: '/blog' },
   { name: 'Resume', href: '/resume' },
   { name: 'Projects', href: '/projects' },
   { name: 'Gears', href: '/gears' },
   { name: 'Setup', href: '/setup' },
-  { name: 'Terminal', href: '/terminal' },
-  { name: 'Books', href: '/books' },
-  { name: 'Movies', href: '/movies' },
-  { name: 'RSS FEED', href: '/rss' },
 ];
 
 const connectLinks = [
-  { name: 'X', href: 'https://x.com/HxrshitYadav', icon: <X className="size-5" /> },
-  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/hxrshityadav/', icon: <LinkedIn className="size-5" /> },
-  { name: 'Github', href: 'https://github.com/HxrshitYadav', icon: <Github className="size-5" /> },
-  { name: 'Youtube', href: 'https://youtube.com/@hxrshityadav', icon: <Youtube className="size-5" /> },
-  { name: 'Instagram', href: 'https://instagram.com/HxrshitYadav', icon: <Instagram className="size-5" /> },
-  { name: 'Substack', href: 'https://hxrshit.substack.com/', icon: <Substack className="size-5" /> },
-  { name: 'Medium', href: 'https://medium.com/@HxrshitYadav', icon: <Medium className="size-5" /> },
-  { name: 'Email', href: 'mailto:hello@harshityadav.dev', icon: <Mail className="size-5" /> },
+  { name: 'X', href: 'https://x.com/HxrshitYadav', icon: <X /> },
+  {
+    name: 'LinkedIn',
+    href: 'https://www.linkedin.com/in/hxrshityadav/',
+    icon: <LinkedIn />,
+  },
+  { name: 'Github', href: 'https://github.com/HxrshitYadav', icon: <Github /> },
+  {
+    name: 'Medium',
+    href: 'https://medium.com/@hxrshityadav',
+    icon: <Medium />,
+  },
+  {
+    name: 'Instagram',
+    href: 'https://instagram.com/hxrshityadav',
+    icon: <Instagram />,
+  },
+  { name: 'Youtube', href: 'https://youtube.com', icon: <Youtube /> },
+  {
+    name: 'Substack',
+    href: 'https://hxrshit.substack.com/',
+    icon: <Substack />,
+  },
+  { name: 'Email', href: 'mailto:hello@harshityadav.dev', icon: <Mail /> },
 ];
 
-function getOrdinalSuffix(i: number) {
-  const j = i % 10, k = i % 100;
-  if (j === 1 && k !== 11) {
-    return i + "st";
-  }
-  if (j === 2 && k !== 12) {
-    return i + "nd";
-  }
-  if (j === 3 && k !== 13) {
-    return i + "rd";
-  }
-  return i + "th";
-}
-
 export default function Footer() {
-  const pathname = usePathname();
-  const [visitorCount, setVisitorCount] = useState<string>('1st');
-
-  useEffect(() => {
-    // 1. Try to fetch visitor count from Umami endpoint
-    fetch('/api/visitors', { cache: 'no-store' })
-      .then((res) => {
-        if (!res.ok) throw new Error('Umami not configured');
-        return res.json();
-      })
-      .then((data) => {
-        if (data && typeof data.visitors === 'number') {
-          setVisitorCount(getOrdinalSuffix(data.visitors));
-        } else {
-          throw new Error('Invalid Umami stats data');
-        }
-      })
-      .catch(() => {
-        // 2. Fallback to counterapi.dev if Umami isn't configured
-        fetch('https://api.counterapi.dev/v1/harshityadav-portfolio/hits/up')
-          .then((res) => res.json())
-          .then((data) => {
-            if (data && typeof data.value === 'number') {
-              setVisitorCount(getOrdinalSuffix(data.value));
-            }
-          })
-          .catch(() => {
-            // Fallback silently if both are offline
-          });
-      });
-  }, []);
-
-  if (pathname === '/links') {
-    return null;
-  }
+  const dashedLineMask = {
+    maskImage:
+      'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
+    WebkitMaskImage:
+      'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
+  };
 
   return (
-    <footer className="w-full border-t border-zinc-200 dark:border-[#1c1c1f] bg-zinc-50 dark:bg-[#09090b] py-16 mt-20">
-      <Container className="animate-none">
-        <div className="flex flex-col gap-16 sm:flex-row sm:justify-between">
-          {/* Navigate Group */}
-          <div className="flex-1 max-w-lg">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              NAVIGATE
-            </h4>
-            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
-              {navigateLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  className="text-[15px] text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  {link.name}
-                </Link>
-              ))}
-            </div>
-          </div>
+    <footer className="relative mx-auto w-full max-w-3xl px-4 pb-12">
+      <div
+        className="absolute top-0 right-[-100vw] left-[-100vw] h-0 border-t border-black/30 dark:border-white/[0.15]"
+        style={dashedLineMask}
+      />
+      <div className="corner-dot top-0 left-0 -translate-x-1/2 -translate-y-1/2" />
+      <div className="corner-dot top-0 right-0 translate-x-1/2 -translate-y-1/2" />
 
-          {/* Connect Group */}
-          <div className="sm:text-left">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              CONNECT
-            </h4>
-            <div className="mt-6 grid grid-cols-4 gap-3">
-              {connectLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  target="_blank"
-                  className="flex size-[42px] items-center justify-center rounded-[10px] border border-border/50 bg-transparent text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground hover:border-border"
-                  aria-label={link.name}
-                >
+      <div className="flex flex-col justify-between gap-10 py-8 sm:flex-row sm:items-start">
+        <div className="max-w-lg">
+          <p className="mb-4 font-mono text-[11px] font-bold tracking-[0.16em] text-zinc-500 uppercase dark:text-zinc-500">
+            Navigate
+          </p>
+          <nav
+            className="flex flex-wrap gap-x-6 gap-y-3"
+            aria-label="Footer navigation"
+          >
+            {navigateLinks.map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                className="font-mono text-[13px] text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              >
+                {link.name}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-5 font-mono text-[11px] text-zinc-500 dark:text-zinc-500">
+            <VisitorCount />
+          </div>
+        </div>
+
+        <div className="shrink-0">
+          <p className="mb-4 font-mono text-[11px] font-bold tracking-[0.16em] text-zinc-500 uppercase dark:text-zinc-500">
+            Connect
+          </p>
+          <div className="grid grid-cols-4 gap-2">
+            {connectLinks.map((link) => (
+              <SoftPillButton
+                key={link.name}
+                as="a"
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="secondary"
+                aria-label={link.name}
+                title={link.name}
+                className="!flex size-11 !items-center !justify-center !rounded-[6px] !border-zinc-200 !bg-zinc-50 !p-0 text-zinc-600 shadow-none hover:!bg-zinc-100 hover:text-zinc-900 dark:!border-zinc-800 dark:!bg-zinc-950 dark:text-zinc-400 dark:hover:!bg-zinc-900 dark:hover:text-zinc-100 [&>span:last-child]:!flex [&>span:last-child]:!size-full [&>span:last-child]:!items-center [&>span:last-child]:!justify-center"
+              >
+                <span className="flex size-5 items-center justify-center [&_svg]:size-5">
                   {link.icon}
-                </Link>
-              ))}
-            </div>
+                </span>
+              </SoftPillButton>
+            ))}
           </div>
         </div>
+      </div>
 
-        {/* Divider & Copyright */}
-        <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-zinc-200 dark:border-[#1c1c1f] pt-8 sm:flex-row">
-          <p className="text-[14px] text-muted-foreground">
-            &copy; {new Date().getFullYear()} {footerConfig.developer}. {footerConfig.copyright}
-          </p>
-          <p className="text-[14px] text-muted-foreground">
-            You&apos;re the <span className="text-foreground font-medium">{visitorCount}</span> visitor
-          </p>
+      <div className="relative flex flex-col justify-between gap-4 pt-5 font-mono text-[11px] text-zinc-500 sm:flex-row sm:items-center dark:text-zinc-500">
+        <div
+          className="pointer-events-none absolute top-0 right-[-100vw] left-[-100vw] h-0 border-t border-black/30 dark:border-white/[0.15]"
+          style={dashedLineMask}
+        />
+        <div className="corner-dot top-0 -left-4 -translate-x-1/2 -translate-y-1/2" />
+        <div className="corner-dot top-0 -right-4 translate-x-1/2 -translate-y-1/2" />
+        <p>
+          &copy; {new Date().getFullYear()} Harshit Yadav. All rights reserved.
+        </p>
+        <div className="flex items-center gap-3">
+          <CurrentTime />
+          <span className="text-zinc-700 dark:text-zinc-700">|</span>
+          <span>
+            Design &amp; Built by{' '}
+            <a
+              href="https://x.com/HxrshitYadav"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-zinc-900 transition-opacity hover:opacity-75 dark:text-white"
+            >
+              @HxrshitYadav
+            </a>
+          </span>
         </div>
-      </Container>
+      </div>
     </footer>
   );
 }

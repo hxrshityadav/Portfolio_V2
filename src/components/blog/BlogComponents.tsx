@@ -42,9 +42,33 @@ export const BlogComponents = {
     children: React.ReactNode;
     [key: string]: unknown;
   }) => (
-    <h2 className="mt-8 mb-4 text-3xl font-semibold" {...props}>
-      {children}
-    </h2>
+    <section className="relative my-8 block w-full py-3">
+      <div
+        className="absolute top-0 -right-4 -left-4 h-px bg-black/30 dark:bg-white/[0.15]"
+        style={{
+          maskImage:
+            'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
+          WebkitMaskImage:
+            'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
+        }}
+      />
+      <div className="corner-dot top-0 -left-4 -translate-x-1/2 -translate-y-1/2" />
+      <div className="corner-dot top-0 -right-4 translate-x-1/2 -translate-y-1/2" />
+      <h2 className="!m-0 text-3xl font-semibold" {...props}>
+        {children}
+      </h2>
+      <div
+        className="absolute -right-4 bottom-0 -left-4 h-px bg-black/30 dark:bg-white/[0.15]"
+        style={{
+          maskImage:
+            'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
+          WebkitMaskImage:
+            'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
+        }}
+      />
+      <div className="corner-dot bottom-0 -left-4 -translate-x-1/2 translate-y-1/2" />
+      <div className="corner-dot -right-4 bottom-0 translate-x-1/2 translate-y-1/2" />
+    </section>
   ),
   h3: ({
     children,
@@ -53,10 +77,36 @@ export const BlogComponents = {
     children: React.ReactNode;
     [key: string]: unknown;
   }) => (
-    <h3 className="mt-6 mb-3 text-2xl font-medium" {...props}>
-      {children}
-    </h3>
+    <section className="relative my-6 block w-full py-2">
+      <div
+        className="absolute top-0 -right-4 -left-4 h-px bg-black/30 dark:bg-white/[0.15]"
+        style={{
+          maskImage:
+            'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
+          WebkitMaskImage:
+            'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
+        }}
+      />
+      <div className="corner-dot top-0 -left-4 -translate-x-1/2 -translate-y-1/2" />
+      <div className="corner-dot top-0 -right-4 translate-x-1/2 -translate-y-1/2" />
+      <h3 className="!m-0 text-2xl font-medium" {...props}>
+        {children}
+      </h3>
+      <div
+        className="absolute -right-4 bottom-0 -left-4 h-px bg-black/30 dark:bg-white/[0.15]"
+        style={{
+          maskImage:
+            'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
+          WebkitMaskImage:
+            'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
+        }}
+      />
+      <div className="corner-dot bottom-0 -left-4 -translate-x-1/2 translate-y-1/2" />
+      <div className="corner-dot -right-4 bottom-0 translate-x-1/2 translate-y-1/2" />
+    </section>
   ),
+  // Markdown horizontal rules are intentionally removed; heading blocks provide the visual separators.
+  hr: () => null,
   // Custom paragraph styling
   p: ({
     children,

@@ -1,10 +1,10 @@
+import Java from '@/components/technologies/Java';
 import JavaScript from '@/components/technologies/JavaScript';
 import ReactIcon from '@/components/technologies/ReactIcon';
-import TailwindCss from '@/components/technologies/TailwindCss';
-import Java from '@/components/technologies/Java';
 import SpringBoot from '@/components/technologies/SpringBoot';
-import { Database } from 'lucide-react';
+import TailwindCss from '@/components/technologies/TailwindCss';
 import { Project } from '@/types/project';
+import { Database } from 'lucide-react';
 
 export const projects: Project[] = [
   {
@@ -12,6 +12,8 @@ export const projects: Project[] = [
     description:
       'A powerful AI-driven resume builder that helps users craft professional resumes instantly.',
     image: '/project/resumate.png',
+    imageLight: '/project/resumate-light.png',
+    imageDark: '/project/resumate-dark.png',
 
     link: 'https://resumate-olive.vercel.app/',
     technologies: [
@@ -20,13 +22,18 @@ export const projects: Project[] = [
       { name: 'Tailwind CSS', icon: <TailwindCss key="tailwindcss" /> },
       { name: 'Java', icon: <Java key="java" /> },
       { name: 'Spring Boot', icon: <SpringBoot key="springboot" /> },
-      { name: 'SupaBase', icon: <Database className="size-4" key="supabase" /> },
+      {
+        name: 'SupaBase',
+        icon: <Database className="size-4" key="supabase" />,
+      },
     ],
     github: 'https://github.com/hxrshityadav/ResuMate',
     live: 'https://resumate-olive.vercel.app/',
     details: false,
     projectDetailsPageSlug: '/projects/ai-resume-builder',
     isWorking: true,
+    hoverBgType: 'retro-sunburst',
+    hoverBgImage: '/project/resumate-background.png',
   },
   {
     title: 'URL Shortner',
@@ -42,5 +49,7 @@ export const projects: Project[] = [
     details: false,
     projectDetailsPageSlug: '/projects/url-shortner',
     isWorking: false,
+    hoverBgType: 'retro-sunburst',
+    hoverBgImage: '/project/url-shortener-background.png',
   },
 ];

@@ -3,8 +3,6 @@ import { BlogList } from '@/components/blog/BlogList';
 import Container from '@/components/common/Container';
 import FontSizeControls from '@/components/common/FontSizeControls';
 import ArrowLeft from '@/components/svgs/ArrowLeft';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { siteConfig } from '@/config/Meta';
 import {
   getBlogPostBySlug,
@@ -16,46 +14,47 @@ import { Link } from 'next-view-transitions';
 import { notFound } from 'next/navigation';
 
 interface BlogPostPageProps {
-  params: Promise<{
-    slug: string;
-  }>;
+  params: Promise<{ slug: string }>;
 }
 
-// Generate static paths for all blog posts
+const dashedLineMask = {
+  maskImage:
+    'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
+  WebkitMaskImage:
+    'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
+};
+
+function DashedDivider() {
+  return (
+    <div className="relative h-px">
+      <div
+        className="absolute top-0 right-[-100vw] left-[-100vw] h-px bg-black/30 dark:bg-white/[0.15]"
+        style={dashedLineMask}
+      />
+      <div className="corner-dot top-0 -left-4 -translate-x-1/2 -translate-y-1/2" />
+      <div className="corner-dot top-0 -right-4 translate-x-1/2 -translate-y-1/2" />
+    </div>
+  );
+}
+
 export async function generateStaticParams() {
-  const slugs = getBlogPostSlugs();
-
-  return slugs.map((slug) => ({
-    slug,
-  }));
+  return getBlogPostSlugs().map((slug) => ({ slug }));
 }
 
-// Generate metadata for each blog post
 export async function generateMetadata({
   params,
 }: BlogPostPageProps): Promise<Metadata> {
-  //  await params
   const { slug } = await params;
   const post = await getBlogPostBySlug(slug);
-
-  if (!post || !post.frontmatter.isPublished) {
-    return {
-      title: 'Post Not Found',
-    };
-  }
+  if (!post || !post.frontmatter.isPublished)
+    return { title: 'Post Not Found' };
 
   const { title, description, image } = post.frontmatter;
-
   return {
     metadataBase: new URL(siteConfig.url),
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      images: [image],
-      type: 'article',
-    },
+    openGraph: { title, description, images: [image], type: 'article' },
     twitter: {
       card: 'summary_large_image',
       title,
@@ -68,46 +67,91 @@ export async function generateMetadata({
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
   const post = await getBlogPostBySlug(slug);
-
-  if (!post || !post.frontmatter.isPublished) {
-    notFound();
-  }
+  if (!post || !post.frontmatter.isPublished) notFound();
   const relatedPosts = await getRelatedPosts(slug, 3);
 
   return (
     <>
-      <Container className="py-16">
-        <div className="space-y-12">
-          {/* Back Button */}
-          <div>
-            <Button variant="ghost" asChild className="group">
-              <Link href="/blog" className="flex items-center space-x-2">
-                <ArrowLeft className="size-4" />
-                <span>Back to Blog</span>
-              </Link>
-            </Button>
-          </div>
+      <Container className="pt-[51px] pb-0">
+        <div className="space-y-10">
+          <div className="relative flex items-center py-4">
+            <div
+              className="absolute top-0 right-[-100vw] left-[-100vw] h-px bg-black/30 dark:bg-white/[0.15]"
+              style={dashedLineMask}
+            />
+            <div className="corner-dot top-0 -left-4 -translate-x-1/2 -translate-y-1/2" />
+            <div className="corner-dot top-0 -right-4 translate-x-1/2 -translate-y-1/2" />
 
-          {/* Blog Content */}
+            <Link
+              href="/blog"
+              className="group relative block w-fit cursor-pointer transition-all duration-300 active:scale-95"
+            >
+              <div className="pointer-events-none absolute -inset-1 rounded-[9px] border border-black/10 transition-colors duration-300 group-hover:border-black/20 dark:border-white/10 dark:group-hover:border-white/20" />
+              <div className="relative flex items-center gap-2 rounded-[5px] border border-black/5 bg-zinc-50 px-4 py-2 text-[13px] font-semibold text-zinc-700 shadow-sm shadow-black/20 transition-all duration-300 hover:bg-zinc-100 dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-200 dark:shadow-lg dark:shadow-black/80 dark:hover:bg-[#121214]">
+                <ArrowLeft className="size-4 text-zinc-500 transition-colors group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
+                <span>Back to Blog</span>
+              </div>
+            </Link>
+            <div
+              className="absolute right-[-100vw] bottom-0 left-[-100vw] h-px bg-black/30 dark:bg-white/[0.15]"
+              style={dashedLineMask}
+            />
+            <div className="corner-dot bottom-0 -left-4 -translate-x-1/2 translate-y-1/2" />
+            <div className="corner-dot -right-4 bottom-0 translate-x-1/2 translate-y-1/2" />
+          </div>
           <BlogContent frontmatter={post.frontmatter} content={post.content} />
 
-          {/* Related Posts */}
           {relatedPosts.length > 0 && (
-            <div className="space-y-6">
-              <Separator />
-              <div className="space-y-6">
+            <section className="space-y-6">
+              <DashedDivider />
+              <div className="relative pb-3">
                 <h2 className="text-2xl font-semibold">Related Posts</h2>
-                <BlogList posts={relatedPosts} />
+                <div
+                  className="absolute right-[-100vw] bottom-0 left-[-100vw] h-px bg-black/30 dark:bg-white/[0.15]"
+                  style={dashedLineMask}
+                />
+                <div className="corner-dot bottom-0 -left-4 -translate-x-1/2 translate-y-1/2" />
+                <div className="corner-dot -right-4 bottom-0 translate-x-1/2 translate-y-1/2" />
               </div>
-            </div>
+              <BlogList posts={relatedPosts} previewOnHover />
+            </section>
           )}
 
-          {/* Back to Blog CTA */}
-          <div className="text-center">
-            <Separator className="mb-8" />
-            <Button asChild size="lg">
-              <Link href="/blog">View All Blogs</Link>
-            </Button>
+          <div className="relative flex items-center justify-center py-4">
+            <div
+              className="absolute top-0 right-[-100vw] left-[-100vw] h-px bg-black/30 dark:bg-white/[0.15]"
+              style={dashedLineMask}
+            />
+            <div className="corner-dot top-0 -left-4 -translate-x-1/2 -translate-y-1/2" />
+            <div className="corner-dot top-0 -right-4 translate-x-1/2 -translate-y-1/2" />
+
+            <Link
+              href="/blog"
+              className="group relative block w-fit cursor-pointer transition-all duration-300 active:scale-95"
+            >
+              <div className="pointer-events-none absolute -inset-1 rounded-[9px] border border-black/10 transition-colors duration-300 group-hover:border-black/20 dark:border-white/10 dark:group-hover:border-white/20" />
+              <div className="relative flex items-center gap-1.5 rounded-[5px] border border-black/5 bg-zinc-50 px-4 py-2 text-[12px] font-medium text-zinc-500 shadow-sm shadow-black/20 transition-all duration-300 hover:bg-zinc-100 hover:text-zinc-900 dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-400 dark:shadow-lg dark:shadow-black/80 dark:hover:bg-[#121214] dark:hover:text-zinc-100">
+                <span className="flex items-center gap-1.5">
+                  View All Blogs
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="size-3.5 text-zinc-500 transition-colors group-hover:text-zinc-900 dark:group-hover:text-zinc-300"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                  >
+                    <line x1="7" y1="17" x2="17" y2="7" />
+                    <polyline points="7 7 17 7 17 17" />
+                  </svg>
+                </span>
+              </div>
+            </Link>
+            <div
+              className="absolute right-[-100vw] bottom-0 left-[-100vw] h-px bg-black/30 dark:bg-white/[0.15]"
+              style={dashedLineMask}
+            />
+            <div className="corner-dot bottom-0 -left-4 -translate-x-1/2 translate-y-1/2" />
+            <div className="corner-dot -right-4 bottom-0 translate-x-1/2 translate-y-1/2" />
           </div>
         </div>
       </Container>

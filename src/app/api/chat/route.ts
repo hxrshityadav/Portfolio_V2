@@ -14,9 +14,10 @@ const chatSchema = z.object({
     .array(
       z.object({
         role: z.enum(['user', 'model']),
-        parts: z.array(z.object({ text: z.string() })),
+        parts: z.array(z.object({ text: z.string().max(2000) })).max(4),
       }),
     )
+    .max(20)
     .optional()
     .default([]),
 });
@@ -242,7 +243,6 @@ export async function POST(request: NextRequest) {
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache',
         Connection: 'keep-alive',
-        'Access-Control-Allow-Origin': '*',
         'X-RateLimit-Limit': RATE_LIMIT_MAX_REQUESTS.toString(),
         'X-RateLimit-Remaining': rateLimit.remaining.toString(),
       },

@@ -1,27 +1,26 @@
-import Container from '@/components/common/Container';
-
 import Blog from '@/components/landing/Blog';
 import Github from '@/components/landing/Github';
-import Hero from '@/components/landing/Hero';
-import Skills from '@/components/landing/Skills';
+import Hero, { HeroDetails } from '@/components/landing/Hero';
 import Work from '@/components/landing/Projects';
 import Setup from '@/components/landing/Setup';
-import ContactForm from '@/components/contact/ContactForm';
+import Skills from '@/components/landing/Skills';
 import React from 'react';
 
 export default function page() {
   return (
-    <Container className="min-h-screen pt-24 pb-16">
+    <div className="bg-background relative min-h-screen w-full transition-colors duration-300">
+      {/* Hero Component */}
       <Hero />
-      <Work />
 
-      <Github />
-      <Skills />
-      <Blog />
-      <Setup />
-      
-      {/* Contact Section */}
-      <ContactForm />
-    </Container>
+      {/* Main Flowing Content Column */}
+      <div className="relative z-20 mx-auto flex w-full max-w-3xl flex-col px-4 pt-[316px] pb-0">
+        <HeroDetails />
+        <Work />
+        <Github />
+        <Skills />
+        <Blog />
+        <Setup />
+      </div>
+    </div>
   );
 }

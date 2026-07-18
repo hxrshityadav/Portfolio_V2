@@ -2,7 +2,8 @@ import Container from '@/components/common/Container';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { generateMetadata as getMetadata } from '@/config/Meta';
-import { getAllTags, getPublishedBlogPosts } from '@/lib/blog';
+import { getPublishedBlogPosts } from '@/lib/blog';
+import { getMediumBlogPosts } from '@/lib/medium';
 import { Metadata } from 'next';
 import { Robots } from 'next/dist/lib/metadata/types/metadata-types';
 import { Suspense } from 'react';
@@ -31,15 +32,11 @@ function BlogPageLoading() {
   return (
     <Container className="py-16">
       <div className="space-y-8">
-        {/* Header Skeleton */}
         <div className="space-y-4 text-center">
           <Skeleton className="mx-auto h-12 w-32" />
           <Skeleton className="mx-auto h-6 w-96" />
         </div>
-
         <Separator />
-
-        {/* Tags Skeleton */}
         <div className="space-y-4">
           <Skeleton className="h-6 w-32" />
           <div className="flex flex-wrap gap-2">
@@ -48,8 +45,6 @@ function BlogPageLoading() {
             ))}
           </div>
         </div>
-
-        {/* Blog Posts Skeleton */}
         <div className="space-y-6">
           <Skeleton className="h-8 w-48" />
           <div className="space-y-4">
@@ -67,13 +62,21 @@ function BlogPageLoading() {
   );
 }
 
-export default function BlogPage() {
-  const allPosts = getPublishedBlogPosts();
-  const allTags = getAllTags();
+export default async function BlogPage() {
+  const mediumPosts = await getMediumBlogPosts();
+  const allPosts =
+    mediumPosts.length > 0 ? mediumPosts : getPublishedBlogPosts();
+  const allTags = Array.from(
+    new Set(
+      allPosts.flatMap((post) =>
+        post.frontmatter.tags.map((tag) => tag.toLowerCase()),
+      ),
+    ),
+  ).sort();
 
   return (
     <Suspense fallback={<BlogPageLoading />}>
-      <BlogPageClient initialPosts={allPosts} initialTags={allTags} />
+      <BlogPageClient initialPosts={allPosts} />
     </Suspense>
   );
 }

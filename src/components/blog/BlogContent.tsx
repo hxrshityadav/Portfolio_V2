@@ -1,5 +1,4 @@
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
 import { BlogFrontmatter } from '@/types/blog';
 import rehypeHighlight from '@shikijs/rehype';
 import { MDXRemote } from 'next-mdx-remote/rsc';
@@ -22,6 +21,13 @@ export function BlogContent({ frontmatter, content }: BlogContentProps) {
     day: 'numeric',
   });
 
+  const dashedLineMask = {
+    maskImage:
+      'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
+    WebkitMaskImage:
+      'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
+  };
+
   return (
     <article className="mx-auto max-w-4xl">
       {/* Hero Section */}
@@ -39,7 +45,11 @@ export function BlogContent({ frontmatter, content }: BlogContentProps) {
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
             {tags.map((tag) => (
-              <Badge key={tag} variant="secondary">
+              <Badge
+                key={tag}
+                variant="outline"
+                className="rounded-[4px] border-zinc-200 bg-zinc-50 px-2.5 py-1 font-mono text-[11px] text-zinc-500 dark:border-zinc-800/80 dark:bg-[#0c0c0e] dark:text-zinc-400"
+              >
                 {tag}
               </Badge>
             ))}
@@ -57,7 +67,14 @@ export function BlogContent({ frontmatter, content }: BlogContentProps) {
           </div>
         </div>
 
-        <Separator />
+        <div className="relative h-px">
+          <div
+            className="absolute top-0 right-[-100vw] left-[-100vw] h-px bg-black/30 dark:bg-white/[0.15]"
+            style={dashedLineMask}
+          />
+          <div className="corner-dot top-0 -left-4 -translate-x-1/2 -translate-y-1/2" />
+          <div className="corner-dot top-0 -right-4 translate-x-1/2 -translate-y-1/2" />
+        </div>
       </header>
 
       {/* Content */}
