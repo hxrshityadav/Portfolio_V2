@@ -1,5 +1,6 @@
 import Java from '@/components/technologies/Java';
 import JavaScript from '@/components/technologies/JavaScript';
+import PostgreSQL from '@/components/technologies/PostgreSQL';
 import ReactIcon from '@/components/technologies/ReactIcon';
 import SpringBoot from '@/components/technologies/SpringBoot';
 import TailwindCss from '@/components/technologies/TailwindCss';
@@ -36,15 +37,29 @@ export const projects: Project[] = [
     hoverBgImage: '/project/resumate-background.png',
   },
   {
-    title: 'URL Shortner',
+    title: 'Snipr: URL Shortener',
     description:
       'A blazing fast URL shortener service built with a robust Spring Boot backend.',
-    image: '/placeholder.png',
+    image: '/project/snipr-light.png',
+    imageLight: '/project/snipr-light.png',
+    imageDark: '/project/snipr-dark.png',
     technologies: [
       { name: 'JavaScript', icon: <JavaScript key="javascript" /> },
       { name: 'React', icon: <ReactIcon key="react" /> },
+      { name: 'Tailwind CSS', icon: <TailwindCss key="tailwindcss" /> },
       { name: 'Java', icon: <Java key="java" /> },
       { name: 'Spring Boot', icon: <SpringBoot key="springboot" /> },
+      {
+        name: 'PostgreSQL',
+        icon: (
+          <span
+            key="postgresql"
+            className="block size-full grayscale [&_svg]:size-full"
+          >
+            <PostgreSQL />
+          </span>
+        ),
+      },
     ],
     details: false,
     projectDetailsPageSlug: '/projects/url-shortner',
