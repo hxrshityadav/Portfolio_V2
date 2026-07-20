@@ -16,7 +16,7 @@ export const projects: Project[] = [
     imageLight: '/project/resumate-light.png',
     imageDark: '/project/resumate-dark.png',
 
-    link: 'https://resumate-olive.vercel.app/',
+    link: 'https://resumate.harshityadav.dev',
     technologies: [
       { name: 'JavaScript', icon: <JavaScript key="javascript" /> },
       { name: 'React', icon: <ReactIcon key="react" /> },
@@ -29,7 +29,7 @@ export const projects: Project[] = [
       },
     ],
     github: 'https://github.com/hxrshityadav/ResuMate',
-    live: 'https://resumate-olive.vercel.app/',
+    live: 'https://resumate.harshityadav.dev',
     details: false,
     projectDetailsPageSlug: '/projects/ai-resume-builder',
     isWorking: true,
@@ -43,27 +43,19 @@ export const projects: Project[] = [
     image: '/project/snipr-light.png',
     imageLight: '/project/snipr-light.png',
     imageDark: '/project/snipr-dark.png',
+    link: 'https://snipr.harshityadav.dev',
     technologies: [
       { name: 'JavaScript', icon: <JavaScript key="javascript" /> },
       { name: 'React', icon: <ReactIcon key="react" /> },
       { name: 'Tailwind CSS', icon: <TailwindCss key="tailwindcss" /> },
       { name: 'Java', icon: <Java key="java" /> },
       { name: 'Spring Boot', icon: <SpringBoot key="springboot" /> },
-      {
-        name: 'PostgreSQL',
-        icon: (
-          <span
-            key="postgresql"
-            className="block size-full grayscale [&_svg]:size-full"
-          >
-            <PostgreSQL />
-          </span>
-        ),
-      },
+      { name: 'PostgreSQL', icon: <PostgreSQL key="postgresql" /> },
     ],
+    live: 'https://snipr.harshityadav.dev',
     details: false,
     projectDetailsPageSlug: '/projects/url-shortner',
-    isWorking: false,
+    isWorking: true,
     hoverBgType: 'retro-sunburst',
     hoverBgImage: '/project/url-shortener-background.png',
   },
