@@ -109,9 +109,8 @@ export default function Github() {
   useEffect(() => {
     const fetchContributions = async () => {
       try {
-        const res = await fetch(
-          `${githubConfig.apiUrl}/${githubConfig.username}.json`,
-        );
+        const res = await fetch('/api/github-contributions');
+        if (!res.ok) throw new Error('GitHub contributions unavailable');
         const data = (await res.json()) as { contributions?: unknown[] };
         const flat = (data.contributions ?? []).flat() as APIItem[];
         const valid = flat
