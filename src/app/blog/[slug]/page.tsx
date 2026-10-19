@@ -2,13 +2,15 @@ import { BlogContent } from '@/components/blog/BlogContent';
 import { BlogList } from '@/components/blog/BlogList';
 import Container from '@/components/common/Container';
 import FontSizeControls from '@/components/common/FontSizeControls';
+import { JsonLd } from '@/components/seo/JsonLd';
 import ArrowLeft from '@/components/svgs/ArrowLeft';
-import { siteConfig } from '@/config/Meta';
+import { buildRouteMetadata } from '@/config/Meta';
 import {
   getBlogPostBySlug,
   getBlogPostSlugs,
   getRelatedPosts,
 } from '@/lib/blog';
+import { blogPosting, breadcrumb } from '@/lib/jsonld';
 import { Metadata } from 'next';
 import { Link } from 'next-view-transitions';
 import { notFound } from 'next/navigation';
@@ -49,19 +51,15 @@ export async function generateMetadata({
   if (!post || !post.frontmatter.isPublished)
     return { title: 'Post Not Found' };
 
-  const { title, description, image } = post.frontmatter;
-  return {
-    metadataBase: new URL(siteConfig.url),
+  const { title, description, image, date } = post.frontmatter;
+  return buildRouteMetadata({
+    pathname: `/blog/${slug}`,
     title,
     description,
-    openGraph: { title, description, images: [image], type: 'article' },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [image],
-    },
-  };
+    image,
+    type: 'article',
+    publishedTime: date,
+  });
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
@@ -72,6 +70,21 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   return (
     <>
+      <JsonLd
+        data={blogPosting({
+          title: post.frontmatter.title,
+          description: post.frontmatter.description,
+          slug,
+          datePublished: post.frontmatter.date,
+          image: post.frontmatter.image,
+        })}
+      />
+      <JsonLd
+        data={breadcrumb([
+          { name: 'Blog', path: '/blog' },
+          { name: post.frontmatter.title, path: `/blog/${slug}` },
+        ])}
+      />
       <Container className="pt-[51px] pb-0">
         <div className="space-y-10">
           <div className="relative flex items-center py-4">

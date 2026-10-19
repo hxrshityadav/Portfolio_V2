@@ -1,8 +1,10 @@
 import Container from '@/components/common/Container';
 import { ProjectList } from '@/components/projects/ProjectList';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { Separator } from '@/components/ui/separator';
 import { generateMetadata as getMetadata } from '@/config/Meta';
 import { projects } from '@/config/Projects';
+import { projectList } from '@/lib/jsonld';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -23,6 +25,17 @@ export const metadata: Metadata = {
 export default function ProjectsPage() {
   return (
     <Container className="py-16">
+      <JsonLd
+        data={projectList(
+          projects
+            .filter((project) => project.live || project.link)
+            .map((project) => ({
+              title: project.title,
+              description: project.description,
+              url: project.live || project.link || '',
+            })),
+        )}
+      />
       <div className="space-y-8">
         {/* Header */}
         <div className="space-y-4 text-center">

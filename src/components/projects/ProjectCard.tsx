@@ -89,7 +89,7 @@ export function ProjectCard({ project, isPriority = false }: ProjectCardProps) {
         transition={{ duration: 0.3, ease: 'easeOut' }}
       />
 
-      <motion.h1
+      <motion.span
         className="absolute top-4 left-4 z-30 text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400"
         variants={{
           rest: {
@@ -110,7 +110,7 @@ export function ProjectCard({ project, isPriority = false }: ProjectCardProps) {
         transition={{ type: 'spring', stiffness: 200, damping: 25 }}
       >
         {hoverText}
-      </motion.h1>
+      </motion.span>
 
       {/* Video Overlay Dialog */}
       {project.video && (

@@ -2,7 +2,10 @@ import { TopNavbar } from '@/components/TopNavbar';
 import Footer from '@/components/common/Footer';
 import GlobalGuidelines from '@/components/common/GlobalGuidelines';
 import { ThemeProvider } from '@/components/common/ThemeProviders';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { about } from '@/config/About';
 import { generateMetadata as getMetadata } from '@/config/Meta';
+import { personAndWebsite } from '@/lib/jsonld';
 import { Analytics } from '@vercel/analytics/next';
 import { GeistMono } from 'geist/font/mono';
 import ReactLenis from 'lenis/react';
@@ -18,7 +21,18 @@ const geistPixelCircle = localFont({
   display: 'swap',
 });
 
-export const metadata = getMetadata('/');
+const homeMetadata = getMetadata('/');
+
+export const metadata = {
+  ...homeMetadata,
+  title: {
+    default:
+      typeof homeMetadata.title === 'string'
+        ? homeMetadata.title
+        : 'Harshit Yadav',
+    template: '%s | Harshit Yadav',
+  },
+};
 
 export default function RootLayout({
   children,
@@ -32,6 +46,7 @@ export default function RootLayout({
         <body
           className={`${geistPixelCircle.variable} ${GeistMono.variable} ${GeistMono.className} antialiased`}
         >
+          <JsonLd data={personAndWebsite(about.description)} />
           <ThemeProvider
             attribute="class"
             defaultTheme="system"

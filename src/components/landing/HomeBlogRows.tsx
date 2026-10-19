@@ -115,7 +115,12 @@ function HomeBlogRow({
         style={{ left: preview.x, top: preview.y }}
       >
         <div className="relative aspect-[16/7] border-b border-zinc-200/80 dark:border-white/10">
-          <Image src={frontmatter.image} alt="" fill className="object-cover" />
+          <Image
+            src={frontmatter.image}
+            alt={frontmatter.title}
+            fill
+            className="object-cover"
+          />
         </div>
         <div className="p-4">
           <p className="mb-2 font-mono text-[10px] font-semibold tracking-[0.14em] text-zinc-500 uppercase">

@@ -1,13 +1,17 @@
+import { buildRouteMetadata } from '@/config/Meta';
 import { Metadata } from 'next';
+
 import LinksClientPage from './LinksClientPage';
 
 export const metadata: Metadata = {
-  title: 'Links | Harshit Yadav',
-  description: 'Connect with Harshit Yadav - Software Developer, Content Creator, and Entrepreneur.',
-  robots: {
+  ...buildRouteMetadata({
+    pathname: '/links',
+    title: 'Links',
+    description:
+      'Connect with Harshit Yadav, a software developer and content creator.',
     index: false,
-    follow: true,
-  },
+  }),
+  title: { absolute: 'Links | Harshit Yadav' },
 };
 
 export default function LinksPage() {

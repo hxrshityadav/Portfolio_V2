@@ -5,6 +5,7 @@ import { generateMetadata as getMetadata } from '@/config/Meta';
 import { getJourneyContent } from '@/lib/journey';
 import { Metadata } from 'next';
 import { MDXRemote } from 'next-mdx-remote/rsc';
+import { Link } from 'next-view-transitions';
 import React from 'react';
 
 export const metadata: Metadata = {
@@ -43,6 +44,14 @@ export default function JourneyPage() {
           </h1>
           <p className="text-muted-foreground mx-auto max-w-2xl text-lg">
             A timeline of my learning, projects, and milestones.
+          </p>
+          <p>
+            <Link
+              href="/journey/certificates"
+              className="text-sm font-medium underline-offset-4 hover:underline"
+            >
+              Certificates and achievements
+            </Link>
           </p>
         </div>
         <Separator />

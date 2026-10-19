@@ -31,9 +31,9 @@ export const BlogComponents = {
     children: React.ReactNode;
     [key: string]: unknown;
   }) => (
-    <h1 className="mb-6 text-4xl font-bold" {...props}>
+    <h2 className="mb-6 text-4xl font-bold" {...props}>
       {children}
-    </h1>
+    </h2>
   ),
   h2: ({
     children,

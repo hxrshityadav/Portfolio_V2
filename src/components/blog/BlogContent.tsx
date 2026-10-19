@@ -61,9 +61,13 @@ export function BlogContent({ frontmatter, content }: BlogContentProps) {
 
           <p className="text-muted-foreground text-xl">{description}</p>
 
-          <div className="text-muted-foreground flex items-center gap-2 text-sm">
-            <Calender className="size-6" />
-            <time dateTime={date}>{formattedDate}</time>
+          <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <span>Harshit Yadav</span>
+            <span aria-hidden="true">·</span>
+            <span className="flex items-center gap-2">
+              <Calender className="size-6" />
+              <time dateTime={date}>{formattedDate}</time>
+            </span>
           </div>
         </div>
 

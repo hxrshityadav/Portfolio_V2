@@ -109,9 +109,9 @@ export default function ContactForm() {
 
       {/* Heading Row */}
       <div className="relative mt-1 w-full py-2">
-        <h2 className="text-[18px] font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+        <h1 className="text-[18px] font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
           Contact
-        </h2>
+        </h1>
 
         {/* Horizontal line below Contact heading */}
         <div

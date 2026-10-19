@@ -1,8 +1,10 @@
 import Container from '@/components/common/Container';
 import { ExperienceList } from '@/components/experience/ExperienceList';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { Separator } from '@/components/ui/separator';
 import { experiences } from '@/config/Experience';
 import { generateMetadata as getMetadata } from '@/config/Meta';
+import { experienceList } from '@/lib/jsonld';
 import { Metadata } from 'next';
 import { Robots } from 'next/dist/lib/metadata/types/metadata-types';
 
@@ -24,6 +26,17 @@ export const metadata: Metadata = {
 export default function WorkExperiencePage() {
   return (
     <Container className="py-16">
+      <JsonLd
+        data={experienceList(
+          experiences.map((experience) => ({
+            company: experience.company,
+            position: experience.position,
+            startDate: experience.startDate,
+            endDate: experience.endDate,
+            location: experience.location,
+          })),
+        )}
+      />
       <div className="space-y-8">
         {/* Header */}
         <div className="space-y-4 text-center">

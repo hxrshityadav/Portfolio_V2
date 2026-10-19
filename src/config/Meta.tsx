@@ -1,3 +1,6 @@
+import { canonicalUrl, resolveSiteOrigin } from '@/lib/site';
+import { Metadata } from 'next';
+
 import { about } from './About';
 import { heroConfig } from './Hero';
 
@@ -9,14 +12,7 @@ export interface PageMeta {
   twitterCard?: 'summary' | 'summary_large_image';
 }
 
-const vercelHost =
-  process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_URL ||
-  (vercelHost
-    ? `https://${vercelHost.replace(/^https?:\/\//, '')}`
-    : 'http://localhost:3000');
+const siteUrl = resolveSiteOrigin();
 
 // Base site configuration
 export const siteConfig = {
@@ -27,8 +23,8 @@ export const siteConfig = {
   ogImage: '/meta/opengraph-image.png',
   author: {
     name: about.name,
-    twitter: '@HxshitYadav',
-    github: 'HxshitYadav',
+    twitter: '@HxrshitYadav',
+    github: 'HxrshitYadav',
     linkedin: 'hxshityadav',
     email: 'hello@harshityadav.dev',
   },
@@ -48,7 +44,8 @@ export const pageMetadata: Record<string, PageMeta> = {
   // Home page
   '/': {
     title: `${heroConfig.name} - ${heroConfig.title}`,
-    description: `${about.description} Explore my projects, experience, and technical expertise.`,
+    description:
+      'Software developer and content creator working with Java, Spring Boot, React, and Next.js. Projects, writing, and work history.',
     keywords: [
       'portfolio',
       'developer',
@@ -66,8 +63,8 @@ export const pageMetadata: Record<string, PageMeta> = {
     description:
       "Get in touch with me for collaborations, projects, or opportunities. I'd love to hear from you!",
     keywords: ['contact', 'hire', 'collaboration', 'freelance', 'developer'],
-    ogImage: '/assets/logo.png',
-    twitterCard: 'summary',
+    ogImage: '/meta/contact.png',
+    twitterCard: 'summary_large_image',
   },
 
   // Work Experience page
@@ -167,51 +164,86 @@ export const pageMetadata: Record<string, PageMeta> = {
     ogImage: '/meta/setup.png',
     twitterCard: 'summary_large_image',
   },
+
+  '/journey': {
+    title: 'Journey - Learning and Milestones',
+    description: 'A timeline of learning, projects, and milestones.',
+    keywords: ['journey', 'learning', 'milestones', 'certificates'],
+    ogImage: '/meta/hero.png',
+    twitterCard: 'summary_large_image',
+  },
+
+  '/journey/certificates': {
+    title: 'Certificates and Achievements',
+    description: 'A curated list of certificates and notable achievements.',
+    keywords: ['certificates', 'achievements', 'ssoc'],
+    ogImage: '/meta/hero.png',
+    twitterCard: 'summary_large_image',
+  },
 };
 
 // Helper function to get metadata for a specific page
 export function getPageMetadata(pathname: string): PageMeta {
-  return pageMetadata[pathname] || pageMetadata['/'];
+  return (
+    pageMetadata[pathname] ?? {
+      title: 'Harshit Yadav',
+      description: 'Software developer and content creator.',
+      ogImage: '/meta/hero.png',
+    }
+  );
 }
 
 // Helper function to generate complete metadata object for Next.js
-export function generateMetadata(pathname: string) {
-  const pageMeta = getPageMetadata(pathname);
+export function buildRouteMetadata(input: {
+  pathname: string;
+  title: string;
+  description: string;
+  image?: string;
+  type?: 'website' | 'article';
+  publishedTime?: string;
+  index?: boolean;
+  twitterCard?: 'summary' | 'summary_large_image';
+  keywords?: string[];
+}): Metadata {
+  const canonical = canonicalUrl(input.pathname);
+  const image = input.image || siteConfig.ogImage;
+  const index = input.index !== false;
 
   return {
     metadataBase: new URL(siteConfig.url),
-    title: pageMeta.title,
-    description: pageMeta.description,
-    keywords: pageMeta.keywords?.join(', '),
-    authors: [{ name: siteConfig.author.name }],
+    title: input.title,
+    description: input.description,
+    keywords: input.keywords,
+    authors: [{ name: siteConfig.author.name, url: canonicalUrl('/') }],
     creator: siteConfig.author.name,
     openGraph: {
-      type: 'website',
-      url: `${siteConfig.url}${pathname}`,
-      title: pageMeta.title,
-      description: pageMeta.description,
+      type: input.type ?? 'website',
+      url: canonical,
+      title: input.title,
+      description: input.description,
       siteName: siteConfig.title,
+      ...(input.publishedTime ? { publishedTime: input.publishedTime } : {}),
       images: [
         {
-          url: pageMeta.ogImage || siteConfig.ogImage,
+          url: image,
           width: 1200,
           height: 630,
-          alt: pageMeta.title,
+          alt: input.title,
         },
       ],
     },
     twitter: {
-      card: pageMeta.twitterCard || 'summary_large_image',
-      title: pageMeta.title,
-      description: pageMeta.description,
+      card: input.twitterCard || 'summary_large_image',
+      title: input.title,
+      description: input.description,
       creator: siteConfig.author.twitter,
-      images: [pageMeta.ogImage || siteConfig.ogImage],
+      images: [image],
     },
     robots: {
-      index: true,
+      index,
       follow: true,
       googleBot: {
-        index: true,
+        index,
         follow: true,
         'max-video-preview': -1,
         'max-image-preview': 'large',
@@ -219,7 +251,20 @@ export function generateMetadata(pathname: string) {
       },
     },
     alternates: {
-      canonical: `${siteConfig.url}${pathname}`,
+      canonical,
     },
   };
+}
+
+export function generateMetadata(pathname: string): Metadata {
+  const pageMeta = getPageMetadata(pathname);
+
+  return buildRouteMetadata({
+    pathname,
+    title: pageMeta.title,
+    description: pageMeta.description,
+    image: pageMeta.ogImage,
+    twitterCard: pageMeta.twitterCard,
+    keywords: pageMeta.keywords,
+  });
 }

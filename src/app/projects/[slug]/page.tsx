@@ -4,13 +4,14 @@ import { ProjectNavigation } from '@/components/projects/ProjectNavigation';
 import ArrowLeft from '@/components/svgs/ArrowLeft';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { siteConfig } from '@/config/Meta';
+import { buildRouteMetadata } from '@/config/Meta';
 import {
   getProjectCaseStudyBySlug,
   getProjectCaseStudySlugs,
   getProjectNavigation,
   getRelatedProjectCaseStudies,
 } from '@/lib/project';
+import { isOwnedCaseStudy } from '@/lib/site';
 import { Metadata } from 'next';
 import { Link } from 'next-view-transitions';
 import { notFound } from 'next/navigation';
@@ -45,23 +46,14 @@ export async function generateMetadata({
 
   const { title, description, image } = caseStudy.frontmatter;
 
-  return {
-    metadataBase: new URL(siteConfig.url),
+  return buildRouteMetadata({
+    pathname: `/projects/${slug}`,
     title: `${title} - Project Case Study`,
     description,
-    openGraph: {
-      title: `${title} - Project Case Study`,
-      description,
-      images: [image],
-      type: 'article',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${title} - Project Case Study`,
-      description,
-      images: [image],
-    },
-  };
+    image,
+    type: 'article',
+    index: isOwnedCaseStudy(caseStudy.frontmatter),
+  });
 }
 
 export default async function ProjectCaseStudyPage({

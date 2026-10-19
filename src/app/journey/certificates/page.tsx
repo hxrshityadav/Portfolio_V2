@@ -5,6 +5,7 @@ import { certificates as configuredCertificates } from '@/config/Achievements';
 import { generateMetadata as getMetadata } from '@/config/Meta';
 import fs from 'fs';
 import { Metadata } from 'next';
+import { Link } from 'next-view-transitions';
 import path from 'path';
 import React from 'react';
 
@@ -67,6 +68,14 @@ export default function CertificatesPage() {
           </h1>
           <p className="text-muted-foreground mx-auto max-w-2xl text-lg">
             A curated list of my certificates and notable achievements.
+          </p>
+          <p>
+            <Link
+              href="/journey"
+              className="text-sm font-medium underline-offset-4 hover:underline"
+            >
+              Back to journey
+            </Link>
           </p>
         </div>
         <Separator />
