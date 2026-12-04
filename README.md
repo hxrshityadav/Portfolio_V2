@@ -1,136 +1,103 @@
-# ✨ Harshit Yadav's Portfolio
+# Harshit Yadav — Portfolio
 
-<div align="center">
-  <p align="center">
-    A premium, highly responsive, and sleek developer portfolio built using modern frontend technologies.
-  </p>
+My personal site: who I am, what I'm building, and what I write about.
 
-  <p align="center">
-    <img src="https://img.shields.io/badge/Next.js-15.5-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js" />
-    <img src="https://img.shields.io/badge/React-19.0-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
-    <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
-    <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  </p>
+**Live:** [harshityadav.dev](https://harshityadav.dev)
 
-  <p align="center">
-    <a href="#features">Features</a> •
-    <a href="#getting-started">Getting Started</a> •
-    <a href="#project-configuration">Configuration</a> •
-    <a href="#directory-structure">Structure</a>
-  </p>
-</div>
+Built with Next.js 15 (App Router), React 19, TypeScript and Tailwind CSS v4. Deployed on Vercel.
 
 ---
 
-## 🚀 Key Features
+## What's on the site
 
-* **⚡ Cutting Edge**: Built on Next.js 15 (App Router, Turbopack) & React 19 for maximum performance and instant load times.
-* **🔍 Command Center**: Press `/` anywhere on the site to trigger a sleek, keyboard-driven navigation palette allowing instant navigation across pages, built with Radix and `cmdk`.
-* **🎨 Rich Aesthetics**: Clean dark mode with frosted glassmorphic cards, harmonized layout grids, and premium micro-animations powered by Framer Motion.
-* **📬 Contact Form**: Styled Zod-validated contact form with client-side loading indicators and local terminal submission logging.
-* **🐱 Oneko Cat Sprite**: A playful interactive cat sprite that chases your mouse cursor around the screen (configurable!).
-* **📄 Markdown Blog**: Dynamic blog system powered by MDX allowing rich code blocks and easy publishing.
-* **📊 Analytics & SEO**: SEO optimized out of the box with custom dynamic metadata headers and optional privacy-friendly Umami Analytics.
+| Page        | What it shows                                                                             |
+| ----------- | ----------------------------------------------------------------------------------------- |
+| `/`         | Intro, projects, GitHub contribution graph, skills, latest writing                        |
+| `/projects` | [ResuMate](https://resumate.harshityadav.dev) and [Snipr](https://snipr.harshityadav.dev) |
+| `/blog`     | Essays written in MDX, plus posts pulled from my Medium feed                              |
+| `/resume`   | Embedded résumé with a download link                                                      |
+| `/contact`  | Contact form (Web3Forms and/or Telegram)                                                  |
+| `/gears`    | Hardware and tools I use                                                                  |
+| `/links`    | Link-in-bio page (not indexed)                                                            |
 
----
+Also included:
 
-## 🛠️ Tech Stack & Tools
-
-* **Core Framework**: [Next.js 15](https://nextjs.org/) (App Router), React 19
-* **Styling**: Tailwind CSS v4, custom utility systems
-* **UI Components**: Shadcn UI, Radix primitives
-* **Animations**: Framer Motion / Motion
-* **Forms & Validation**: React Hook Form, Zod
-* **Icons**: Lucide React
-* **Scrolling**: Lenis smooth scrolling
+- **Command palette:** press `/` anywhere to jump between pages.
+- **SEO:** canonical URLs, sitemap, robots, JSON-LD, `llms.txt`, and a preview card for each page in `public/meta/`.
+- **Visitor count** from Vercel Web Analytics.
+- Light and dark themes, view transitions and smooth scrolling.
 
 ---
 
-## ⚙️ Environment Variables
+## Run it locally
 
-Create a `.env` file in the root directory:
+Requires Node.js 20+.
 
-```env
-NODE_ENV="development"
-NEXT_PUBLIC_URL="http://localhost:3000"
-
-# (Optional) Umami Analytics
-NEXT_PUBLIC_UMAMI_SRC="https://[your-umami-instance]/script.js"
-NEXT_PUBLIC_UMAMI_ID="your-website-id"
-
-# (Optional) AI Chatbot Integration
-GEMINI_API_KEY="your-api-key"
-```
-
----
-
-## 🏁 Getting Started
-
-### 1. Clone the Repository
 ```bash
-git clone https://github.com/hxrshityadav/Portfolio.git
-cd Portfolio
-```
-
-### 2. Install Dependencies
-```bash
-# Using bun (recommended)
-bun install
-
-# Or using npm
+git clone https://github.com/hxrshityadav/Portfolio_V2.git
+cd Portfolio_V2
 npm install
-```
-
-### 3. Start the Development Server
-```bash
-# Using bun
-bun dev
-
-# Or using npm
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to view your portfolio!
+Then open [http://localhost:3000](http://localhost:3000).
+
+### Environment variables
+
+None are needed to run the site. Copy `.env.example` to `.env.local` to turn on the optional features:
+
+| Variable                                   | Used for                                                       |
+| ------------------------------------------ | -------------------------------------------------------------- |
+| `NEXT_PUBLIC_URL`                          | Canonical URL override (defaults to the Vercel production URL) |
+| `VERCEL_ANALYTICS_TOKEN`, `VERCEL_TEAM_ID` | Visitor count on the site                                      |
+| `WEB3FORMS_ACCESS_KEY`                     | Contact form delivery by email                                 |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`   | Contact form delivery to Telegram                              |
 
 ---
 
-## 📁 Directory Structure
+## Scripts
+
+| Command             | What it does                                     |
+| ------------------- | ------------------------------------------------ |
+| `npm run dev`       | Dev server with Turbopack                        |
+| `npm run build`     | Production build                                 |
+| `npm run start`     | Serve the production build                       |
+| `npm run lint`      | ESLint                                           |
+| `npm run format`    | Prettier                                         |
+| `npm run knip`      | Find unused files, exports and dependencies      |
+| `npm run seo:check` | Validate canonicals, sitemap and structured data |
+
+After a build, `node scripts/check-rendered-seo.mjs` checks the rendered HTML meta tags.
+
+---
+
+## Where things live
 
 ```text
-├── src/
-│   ├── app/                # Next.js pages & API routes
-│   │   ├── api/            # Contact & Chat API handlers
-│   │   ├── contact/        # Standalone Contact page
-│   │   ├── layout.tsx      # App wrapper (Lenis, Navbar, Footer)
-│   │   └── page.tsx        # Homepage sections
-│   ├── components/
-│   │   ├── common/         # Navbar, Footer, CommandMenu, Scroll top
-│   │   ├── contact/        # Stateful Contact form component
-│   │   ├── landing/        # Homepage section components (Hero, Projects, Skills)
-│   │   └── ui/             # Reusable Shadcn UI primitives
-│   ├── config/             # Config files for easy content updates
-│   ├── lib/                # Utility helpers & Zod schemas
-│   └── types/              # TypeScript typings
+src/
+├── app/            # Routes, API handlers (contact, github-contributions, visitors), sitemap, robots, llms.txt
+├── components/     # Page sections and shared UI
+├── config/         # Site content: Hero, Projects, Gears, About, Meta, Footer, links…
+├── data/blog/      # Blog posts (MDX)
+└── lib/            # Blog, Medium and project loaders, SEO helpers
+public/
+├── meta/           # Social preview images (1200×630)
+├── project/        # Project screenshots
+└── blog/           # Blog cover images
 ```
 
----
+Most content changes only touch `src/config/`:
 
-## 🔧 Content Customization
+- **`Hero.tsx`**: name, avatar, bio, skills, social links
+- **`Projects.tsx`**: project cards
+- **`Gears.tsx`**: hardware and tools
+- **`Meta.tsx`**: page titles, descriptions and preview images
+- **`Resume.ts`**: résumé link
 
-You don't need to touch the component code to change your content! Most data is managed via modular configurations inside `src/config/`:
-
-* `Hero.tsx` — Avatar, social links, bio text, and introductory headers.
-* `Navbar.tsx` — Main navigation links.
-* `Projects.tsx` — Project showcase list.
-* `Gears.tsx` — Hardware & equipment setup.
-* `Setup.tsx` — Editor themes, VS Code setup instructions.
-* `Contact.tsx` — Header titles & forms configurations.
-* `Footer.tsx` — Developer copyright info.
-* `Meta.tsx` — Site title, tags, and default SEO parameters.
-* `cat.ts` — Toggle the interactive cursor-chasing cat on/off.
+To add a blog post, create an `.mdx` file in `src/data/blog/` with `title`, `description`, `image`, `tags`, `date` and `isPublished` in the frontmatter.
 
 ---
 
-## 📄 License
+## License
 
-Distributed under the MIT License. See [LICENSE](LICENSE) for details.
+MIT. This site started from an open-source portfolio template; see [LICENSE](LICENSE).
