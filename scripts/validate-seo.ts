@@ -7,7 +7,6 @@ import {
   PRODUCTION_ORIGIN,
   blogPosting,
   canonicalUrl,
-  isOwnedCaseStudy,
   personAndWebsite,
   projectList,
   resolveSiteOrigin,
@@ -124,37 +123,6 @@ for (const file of blogSlugs) {
   }
 }
 
-const projectDir = path.join(root, 'src/data/projects');
-const studyFiles = fs
-  .readdirSync(projectDir)
-  .filter((file) => file.endsWith('.mdx'));
-let ownedStudies = 0;
-
-for (const file of studyFiles) {
-  const data = readFrontmatter(path.join(projectDir, file));
-  const owned = isOwnedCaseStudy({
-    title: data.title,
-    github: data.github,
-    live: data.live,
-  });
-  if (owned) ownedStudies += 1;
-  const slug = file.replace(/\.mdx$/, '');
-  const url = canonicalUrl(`/projects/${slug}`, PRODUCTION_ORIGIN);
-  assert(
-    !url.includes('localhost'),
-    `case study canonical is localhost: ${url}`,
-  );
-}
-
-assert(
-  studyFiles.length === 12,
-  `expected 12 case-study files, found ${studyFiles.length}`,
-);
-assert(
-  ownedStudies === 0,
-  `${ownedStudies} template case studies were marked as owned portfolio work`,
-);
-
 const graph = personAndWebsite('Software developer and content creator.');
 JSON.parse(JSON.stringify(graph));
 const graphText = JSON.stringify(graph);
@@ -194,5 +162,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `SEO checks passed (${INDEXABLE_PATHS.length} indexable paths, ${blogSlugs.length} essays, ${studyFiles.length} unlisted case studies).`,
+  `SEO checks passed (${INDEXABLE_PATHS.length} indexable paths, ${blogSlugs.length} essays).`,
 );

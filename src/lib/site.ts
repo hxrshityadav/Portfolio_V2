@@ -6,13 +6,9 @@ export const INDEXABLE_PATHS = [
   '/',
   '/projects',
   '/blog',
-  '/work-experience',
   '/contact',
   '/resume',
   '/gears',
-  '/setup',
-  '/journey',
-  '/journey/certificates',
 ] as const;
 
 export const NOINDEX_PATHS = ['/links'] as const;
@@ -180,48 +176,4 @@ export function projectList(
       })),
     },
   };
-}
-
-export function experienceList(
-  roles: {
-    company: string;
-    position: string;
-    startDate: string;
-    endDate: string;
-    location: string;
-  }[],
-): GraphNode {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: 'Work Experience',
-    url: canonicalUrl('/work-experience', PRODUCTION_ORIGIN),
-    isPartOf: { '@id': WEBSITE_ID },
-    mainEntity: {
-      '@type': 'ItemList',
-      itemListElement: roles.map((role, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        name: `${role.position}, ${role.company}`,
-        description: `${role.startDate} - ${role.endDate}. ${role.location}`,
-      })),
-    },
-  };
-}
-
-const TEMPLATE_MARKERS = ['ramxcodes', 'ramx.in', 'pasandidaurat.com'];
-
-/**
- * Case-study MDX shipped with the template points at another author's
- * GitHub and domains. Those routes stay available, but they are not
- * this site's public portfolio.
- */
-export function isOwnedCaseStudy(frontmatter: {
-  title?: string;
-  github?: string;
-  live?: string;
-}): boolean {
-  const haystack =
-    `${frontmatter.title ?? ''} ${frontmatter.github ?? ''} ${frontmatter.live ?? ''}`.toLowerCase();
-  return !TEMPLATE_MARKERS.some((marker) => haystack.includes(marker));
 }

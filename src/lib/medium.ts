@@ -52,7 +52,7 @@ export async function getMediumBlogPosts(): Promise<BlogPostPreview[]> {
             !url.includes('/_/stat') &&
             !url.includes('event=post.clientViewed'),
         );
-      const image = imageCandidates[0] ?? '/placeholder.png';
+      const image = imageCandidates[0] ?? '/meta/blogs.png';
       if (!link || !title) return posts;
 
       posts.push({

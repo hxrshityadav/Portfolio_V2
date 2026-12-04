@@ -20,10 +20,7 @@ const navigateLinks = [
   { name: 'Blog', href: '/blog' },
   { name: 'Resume', href: '/resume' },
   { name: 'Projects', href: '/projects' },
-  { name: 'Work', href: '/work-experience' },
-  { name: 'Journey', href: '/journey' },
   { name: 'Gears', href: '/gears' },
-  { name: 'Setup', href: '/setup' },
 ];
 
 const connectLinks = [

@@ -10,16 +10,9 @@ const pages: Record<string, { name: string; summary: string }> = {
   },
   '/projects': { name: 'Projects', summary: 'ResuMate and Snipr.' },
   '/blog': { name: 'Blog', summary: 'Essays and notes.' },
-  '/work-experience': { name: 'Work experience', summary: 'Roles and dates.' },
   '/contact': { name: 'Contact', summary: 'How to get in touch.' },
   '/resume': { name: 'Resume', summary: 'Professional CV.' },
   '/gears': { name: 'Gears', summary: 'Hardware and software setup.' },
-  '/setup': { name: 'Setup', summary: 'VS Code setup notes.' },
-  '/journey': { name: 'Journey', summary: 'Learning timeline.' },
-  '/journey/certificates': {
-    name: 'Certificates',
-    summary: 'Certificates and achievements.',
-  },
 };
 
 export function GET() {

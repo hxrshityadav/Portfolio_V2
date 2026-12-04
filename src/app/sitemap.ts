@@ -1,6 +1,6 @@
 import { getPublishedBlogPosts } from '@/lib/blog';
 import { getPublishedProjectCaseStudies } from '@/lib/project';
-import { INDEXABLE_PATHS, canonicalUrl, isOwnedCaseStudy } from '@/lib/site';
+import { INDEXABLE_PATHS, canonicalUrl } from '@/lib/site';
 import type { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -17,10 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }));
 
   const caseStudies = getPublishedProjectCaseStudies()
-    .filter(
-      (study) =>
-        study.frontmatter.isPublished && isOwnedCaseStudy(study.frontmatter),
-    )
+    .filter((study) => study.frontmatter.isPublished)
     .map((study) => ({
       url: canonicalUrl(`/projects/${study.slug}`),
     }));

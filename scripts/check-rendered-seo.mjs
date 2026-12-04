@@ -7,12 +7,8 @@ const files = [
   'blog.html',
   'blog/why-watching-300-hours-of-tutorials-made-me-a-worse-developer.html',
   'projects.html',
-  'projects/notesbuddy.html',
-  'journey.html',
-  'journey/certificates.html',
   'contact.html',
   'links.html',
-  'work-experience.html',
 ];
 
 function pick(html, re) {

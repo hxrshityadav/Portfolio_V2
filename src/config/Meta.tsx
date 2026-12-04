@@ -67,22 +67,6 @@ export const pageMetadata: Record<string, PageMeta> = {
     twitterCard: 'summary_large_image',
   },
 
-  // Work Experience page
-  '/work-experience': {
-    title: 'Work Experience - Professional Journey',
-    description:
-      'Explore my professional work experience across different companies and roles in software development.',
-    keywords: [
-      'work experience',
-      'career',
-      'professional',
-      'software developer',
-      'employment history',
-    ],
-    ogImage: '/meta/work.png',
-    twitterCard: 'summary_large_image',
-  },
-
   // Projects page
   '/projects': {
     title: 'Projects - My Work & Projects Portfolio',
@@ -145,39 +129,6 @@ export const pageMetadata: Record<string, PageMeta> = {
       'development environment',
     ],
     ogImage: '/meta/gears.png',
-    twitterCard: 'summary_large_image',
-  },
-
-  // Setup page
-  '/setup': {
-    title: 'Setup Guide - VS Code Configuration',
-    description:
-      'Complete guide to setting up VS Code with my preferred configuration, extensions, and fonts for optimal development.',
-    keywords: [
-      'vscode',
-      'setup',
-      'configuration',
-      'extensions',
-      'development environment',
-      'guide',
-    ],
-    ogImage: '/meta/setup.png',
-    twitterCard: 'summary_large_image',
-  },
-
-  '/journey': {
-    title: 'Journey - Learning and Milestones',
-    description: 'A timeline of learning, projects, and milestones.',
-    keywords: ['journey', 'learning', 'milestones', 'certificates'],
-    ogImage: '/meta/hero.png',
-    twitterCard: 'summary_large_image',
-  },
-
-  '/journey/certificates': {
-    title: 'Certificates and Achievements',
-    description: 'A curated list of certificates and notable achievements.',
-    keywords: ['certificates', 'achievements', 'ssoc'],
-    ogImage: '/meta/hero.png',
     twitterCard: 'summary_large_image',
   },
 };

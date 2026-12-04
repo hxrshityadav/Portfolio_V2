@@ -1,7 +1,1 @@
-export {
-  blogPosting,
-  breadcrumb,
-  experienceList,
-  personAndWebsite,
-  projectList,
-} from './site';
+export { blogPosting, breadcrumb, personAndWebsite, projectList } from './site';

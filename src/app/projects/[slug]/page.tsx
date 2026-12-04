@@ -11,7 +11,6 @@ import {
   getProjectNavigation,
   getRelatedProjectCaseStudies,
 } from '@/lib/project';
-import { isOwnedCaseStudy } from '@/lib/site';
 import { Metadata } from 'next';
 import { Link } from 'next-view-transitions';
 import { notFound } from 'next/navigation';
@@ -52,7 +51,6 @@ export async function generateMetadata({
     description,
     image,
     type: 'article',
-    index: isOwnedCaseStudy(caseStudy.frontmatter),
   });
 }
 
